@@ -1,0 +1,422 @@
+flowchart TD
+    Title["1. Functional Scope & User Groups<br/>Phase 1 includes Tech Users and BA Pilot Users"]
+
+    subgraph Users["User Groups"]
+        direction LR
+        Tech["<b>Tech Users</b><br/>Admin | Support | Developer"]
+        BA["<b>BA Pilot Users</b><br/>Business Analyst | future end-user proxy"]
+    end
+
+    subgraph Capabilities["Core Capabilities"]
+        direction TB
+        subgraph Row1[" "]
+            direction LR
+            Troubleshooting["<b>Troubleshooting</b><br/>• Investigate errors using logs, DB data, approved skills<br/>• Provide root cause, evidence, impact, recommendations<br/>• Read-only only"]
+            BAU["<b>BAU Operations</b><br/>• Start/stop services, metadata maintenance, static/resource file maintenance<br/>• Confirmation, approval, and full harness required"]
+        end
+        subgraph Row2[" "]
+            direction LR
+            Knowledge["<b>Knowledge & Data Intelligence</b><br/>• Business Q&A, technical Q&A<br/>• Ontology-guided SQL generation<br/>• SQL preview and user confirmation before execution"]
+            Scheduling["<b>Task Scheduling & Monitoring</b><br/>• Fixed or dynamic scheduled tasks<br/>• Health checks, data monitoring<br/>• Dashboards, notifications"]
+        end
+    end
+
+    subgraph PilotScope["Phase 1 BA Pilot Scope"]
+        direction TB
+        NLQ["Natural Language Query — Included — ★ Highest Priority"]
+        RB["Report Builder — Included"]
+        RS["Report Scheduling — Included"]
+        RD["Report Download — Included"]
+        Vis["Visualization — Future Phase"]
+    end
+
+    subgraph Principles["Guiding Principles"]
+        direction LR
+        P1["Single active task per user"]
+        P2["Clarification-first interaction"]
+        P3["One chat-first UI with management pages"]
+        P4["Design target is end-to-end; delivery is phased"]
+    end
+
+    Title --> Users
+    Users --> Capabilities
+    Capabilities --> PilotScope
+    PilotScope --> Principles
+
+
+
+flowchart TB
+    subgraph UserChannels["User Channels"]
+        direction LR
+        TechUsers["<b>Tech Users</b><br/>(Admin / Support / Developer)"]
+        BAUsers["<b>BA / Business Analyst Pilot Users</b>"]
+    end
+
+    subgraph InteractionLayer["Interaction Layer"]
+        direction LR
+        Chat["Chat Workspace"]
+        History["Task & Execution History"]
+        Approval["Approval Center"]
+        Scheduler["Scheduler & Dashboard"]
+        Mgmt["Management Pages"]
+    end
+
+    subgraph OrchestrationLayer["Orchestration Layer"]
+        Orchestrator["<b>Orchestrator Agent</b><br/>single active task per user"]
+    end
+
+    NoteBO["Business Ontology improves NL-to-SQL accuracy"]
+    NoteSO["System Ontology supports technical Q&A and data lookup"]
+    NoteTS["Troubleshooting is read-only and never performs remediation"]
+    NoteBAU["BAU operations require confirmation / approval based on environment"]
+
+    subgraph DomainAgents["Domain Agents"]
+        direction LR
+        TS_Agent["Troubleshooting Agent"]
+        BAU_Agent["BAU Operations Agent"]
+        KD_Agent["Knowledge & Data Agent"]
+        SM_Agent["Scheduling & Monitoring Agent"]
+    end
+
+    subgraph SharedServices["Shared Core Services"]
+        direction LR
+        SkillRepo["Skill Repository"]
+        KO["Knowledge & Ontology"]
+        Memory["Conversation & User Memory"]
+        Harness["Harness & Validation"]
+        Audit["Audit & Execution History"]
+    end
+
+    subgraph ToolLayer["Tool / Platform Access Layer"]
+        direction LR
+        SQL["SQL / Query Tools"]
+        LogSearch["Log Search"]
+        REST["REST APIs"]
+        CLI["CLI / Scripts"]
+        Monitor["Monitoring Endpoints"]
+        FileMeta["File / Metadata Services"]
+    end
+
+    subgraph DataSources["Existing Reporting Platform & Data Sources"]
+        direction LR
+        Reporting["Reporting Platform"]
+        BIS_FM["BIS / FM Data Sources"]
+        SysDB["System Databases"]
+        Microservices["Microservices"]
+        StaticFiles["Static / Resource Files"]
+    end
+
+    NoteBO --> OrchestrationLayer
+    NoteSO --> OrchestrationLayer
+    OrchestrationLayer --> NoteTS
+    OrchestrationLayer --> NoteBAU
+
+    UserChannels --> InteractionLayer
+    InteractionLayer --> OrchestrationLayer
+    OrchestrationLayer --> DomainAgents
+    DomainAgents --> SharedServices
+    SharedServices --> ToolLayer
+    ToolLayer --> DataSources
+
+
+
+
+
+
+flowchart TD
+    Users["Tech Users + BA Pilot"]
+    UI["Chat · History · Approval · Skills · Knowledge · Scheduler · Admin"]
+    Orchestrator["Orchestrator Agent<br/>One active task per user"]
+    
+    subgraph Agents["Domain Agents"]
+        direction LR
+        A1["Troubleshooting Agent"]
+        A2["BAU Operations Agent"]
+        A3["Knowledge & Data Agent"]
+        A4["Scheduling & Monitoring Agent"]
+    end
+
+    SharedCore["Shared Core<br/>Skills · Ontologies · Memory · Harness · Audit"]
+    ToolAccess["Tool Access<br/>REST · SQL · Logs · CLI · Files · Monitoring"]
+    Platforms["Reporting Platform · BIS/FM · System DB · Microservices"]
+
+    Users --> UI
+    UI --> Orchestrator
+    Orchestrator --> A1
+    Orchestrator --> A2
+    Orchestrator --> A3
+    Orchestrator --> A4
+    A1 --> SharedCore
+    A2 --> SharedCore
+    A3 --> SharedCore
+    A4 --> SharedCore
+    SharedCore --> ToolAccess
+    ToolAccess --> Platforms
+
+
+
+
+flowchart TB
+    subgraph WorkflowA["A. BA Data Query Workflow"]
+        direction LR
+        A1["User asks a business question"] --> A2["Orchestrator Agent clarifies key parameters"]
+        A2 --> A3["Knowledge & Data Agent retrieves Business Ontology and knowledge context"]
+        A3 --> A4["Generate SQL draft"]
+        A4 --> A5["SQL validation"]
+        A5 --> A6["Preview SQL to user"]
+        A6 --> A7{"User confirms or edits?"}
+        A7 -- "Yes" --> A8["Execute read-only query"]
+        A8 --> A9["Return data, explanation, and optional chart"]
+        A7 -- "No (edit)" --> A6
+        A_Note["Business Ontology improves mapping of business concepts to table / column / join logic."]
+    end
+
+    subgraph WorkflowB["B. Tech Troubleshooting / BAU Path"]
+        direction TB
+        B1["User describes an error or operation request"] --> B2["Orchestrator routes to the right Domain Agent"]
+        
+        subgraph TSPath["Troubleshooting Path (Diagnostics & Analysis)"]
+            direction LR
+            T1["Collect metadata and logs"] --> T2["Use approved troubleshooting skills"]
+            T2 --> T3["Evidence validation"]
+            T3 --> T4["Root cause, impact, recommendation"]
+            T_Note["No remediation is executed"]
+        end
+
+        subgraph BAUSub["BAU Path (Controlled Operations)"]
+            direction LR
+            BAU1["Build execution plan"] --> BAU2["Pre-check & impact review"]
+            BAU2 --> BAU3["User confirmation"]
+            BAU3 --> BAU4{"Approval required?"}
+            BAU4 -- "Yes" --> BAU5["Execute operation via tools"]
+            BAU4 -- "No" --> BAU6["Post-check & verification"]
+            BAU5 --> BAU6
+            BAU6 -.-> BAU7["Rollback if pre-authorized"]
+        end
+
+        B2 --> T1
+        B2 --> BAU1
+    end
+
+    AuditNote["All workflow steps are recorded in the audit and execution history."]
+
+
+
+flowchart TD
+    Req["User request"]
+    Clarify["Clarify missing critical parameters"]
+    Choose["Orchestrator chooses specialist"]
+    Plan["Plan + criteria"]
+    Action["Tool / skill / knowledge actions"]
+    Validate["Validation + evidence"]
+    Final["Final result + audit"]
+    Replan["Re-plan / ask user"]
+
+    Req --> Clarify
+    Clarify --> Choose
+    Choose --> Plan
+    Plan --> Action
+    Action --> Validate
+    Validate --> Final
+    Validate -- "gaps" --> Replan
+    Replan --> Plan
+
+
+
+
+
+flowchart TD
+    Q["BA asks FM question"]
+    Clarify["Clarification: metric, date, scope"]
+    Retrieve["Retrieve BIS ontology concepts · mappings · joins"]
+    GenSQL["Generate + validate SQL"]
+    Preview["Preview editable SQL<br/>User confirms"]
+    Exec["Execute authorized read-only query"]
+    Return["Return data + interpretation"]
+    Edit["User edits / clarifies"]
+
+    Q --> Clarify
+    Clarify --> Retrieve
+    Retrieve --> GenSQL
+    GenSQL --> Preview
+    Preview --> Exec
+    Exec --> Return
+    Preview -- "not confirmed" --> Edit
+    Edit --> GenSQL
+
+
+
+
+
+flowchart TD
+    Err["Error reported"]
+    Confirm["Confirm error, system, time, scope"]
+    SelectSkill["Select reviewed skill if relevant<br/>otherwise plan dynamically"]
+    Query["Query logs / DB / metadata<br/>READ-ONLY"]
+    Validate["Validate evidence + step criteria"]
+    RootCause["Root cause / hypothesis, impact, advice<br/>NO REMEDIATION"]
+    Replan["Re-plan / human clarification"]
+
+    Err --> Confirm
+    Confirm --> SelectSkill
+    SelectSkill --> Query
+    Query --> Validate
+    Validate --> RootCause
+    Validate -- "insufficient evidence" --> Replan
+    Replan --> SelectSkill
+
+
+
+
+flowchart TD
+    Req["BAU request"]
+    Plan["Plan + pre-check + impact"]
+    Confirm["User confirms"]
+    Env{"DEV or PROD?"}
+    ProdApprove["PROD approver decision"]
+    Exec["Execute authorized action"]
+    PostCheck["Post-check / verify"]
+    Rollback["Pre-authorized safe rollback<br/>or stop & notify Support"]
+    Close["Close + audit"]
+
+    Req --> Plan
+    Plan --> Confirm
+    Confirm --> Env
+    Env -- "PROD" --> ProdApprove
+    ProdApprove -- "approved" --> Exec
+    Env -- "DEV" --> Exec
+    Exec --> PostCheck
+    PostCheck -- "pass" --> Close
+    PostCheck -- "fail" --> Rollback
+    Rollback --> Close
+
+
+
+
+
+
+flowchart TD
+    Goal["Tech user describes inspection goal<br/>+ schedule + audience"]
+    Mode["Choose fixed / dynamic / hybrid"]
+    Register["Register schedule / constraints"]
+    Trigger["Scheduled trigger"]
+    PlanSteps["Specialist plans or loads fixed steps"]
+    Exec["Read-only execution + validation"]
+    Store["Store result, dashboard history"]
+    Alert["Optional anomaly alert / digest"]
+
+    Goal --> Mode
+    Mode --> Register
+    Register --> Trigger
+    Trigger --> PlanSteps
+    PlanSteps --> Exec
+    Exec --> Store
+    Store --> Alert
+
+
+
+
+
+flowchart TD
+    A(["Create personal / team / common skill"])
+    B["Edit + test draft"]
+    C["Review against existing permissions"]
+    D["Publish version"]
+    E["Explicit use OR automatic matching"]
+    F(["Execution + audit"])
+
+    A --> B --> C --> D --> E --> F
+
+    classDef startEnd fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef publish fill:#d4f5e9,stroke:#00897b,color:#004d40
+    class A startEnd
+    class D,F publish
+
+
+
+
+
+
+flowchart TD
+    A(["Authorized BA / Developer<br/>maintains Draw.io diagram"])
+    B["Submit diagram changes"]
+    C["Validate concepts, mappings<br/>and relationship consistency"]
+    D["Review critical change"]
+    E["Publish ontology version"]
+    F(["Ontology retrieval by Agent"])
+
+    A --> B --> C --> D --> E --> F
+
+    classDef startEnd fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef review fill:#fff3e0,stroke:#fb8c00,color:#e65100
+    classDef output fill:#d4f5e9,stroke:#00897b,color:#004d40
+    class A startEnd
+    class D review
+    class F output
+
+
+
+
+
+
+
+
+
+flowchart TB
+    Title["<b>4. Harness, Approval & Validation</b><br/>Risk-based execution control for reliable and safe agent actions"]
+
+    %% 1. Risk-Based Harness Policy
+    subgraph Policy["Risk-Based Harness Policy"]
+        direction LR
+        P1["<b>Knowledge Q&amp;A /<br/>simple read-only requests</b><br/>✅ Light control, no approval"]
+        P2["<b>Troubleshooting &amp;<br/>scheduled monitoring</b><br/>🔍 Evidence-driven investigation harness"]
+        P3["<b>BAU Operations /<br/>state-changing actions</b><br/>🛡️ Full harness, confirmation, approval, verification, optional rollback"]
+    end
+
+    %% 2. Troubleshooting Harness Loop
+    subgraph TSHarness["Troubleshooting Harness Loop"]
+        direction LR
+        T1["Plan investigation"] --> T2["Execute next read-only step"]
+        T2 --> T3["Collect evidence"]
+        T3 --> T4["Validate evidence and completion criteria"]
+        T4 --> T5{"Sufficient?"}
+        T5 -- "Yes" --> T6["Final finding and recommendation"]
+        T5 -- "No" --> T7["Re-plan / ask user / continue"]
+        T7 --> T1
+        TNote["Findings may be inconclusive if evidence is insufficient."]
+    end
+
+    %% 3. BAU Full Harness
+    subgraph BAUHarness["BAU Full Harness"]
+        direction LR
+        B1["Create execution plan"] --> B2["Pre-check"]
+        B2 --> B3["User confirmation"]
+        B3 --> B4{"DEV or PROD?"}
+        B4 -- "DEV" --> B5["Execute"]
+        B4 -- "PROD" --> B6["Approval request"]
+        B6 --> B7["Execute"]
+        B5 --> B8["Post-check"]
+        B7 --> B8
+        B8 --> B9{"Verified?"}
+        B9 -- "Yes" --> B10["Audit trail"]
+        B9 -- "No" --> B11["Rollback if pre-authorized / notify support"]
+        B11 --> B10
+    end
+
+    %% 4. Validation Layers
+    subgraph Validation["Validation Layers"]
+        direction TB
+        V1["<b>Tool validation</b><br/>Verify tool availability, permissions, parameters, and expected preconditions (e.g., target, environment, and access scope)."]
+        V2["<b>Step validation</b><br/>Validate each execution step's result, data integrity, and evidence quality to ensure it is correct and relevant."]
+        V3["<b>Task completion validation</b><br/>Confirm all completion criteria are met and the task outcome is consistent, then generate the final finding/recommendation and audit record."]
+    end
+
+    Title --> Policy
+    Policy --> TSHarness
+    TSHarness --> BAUHarness
+    BAUHarness --> Validation
+
+
+
+
+
